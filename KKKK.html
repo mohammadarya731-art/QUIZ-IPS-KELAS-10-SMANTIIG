@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis IPS Kelas 10 | Fun Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            /* Warna Tema Ceria */
+            --color-primary: #4c51bf; /* Indigo (Tombol Utama) */
+            --color-secondary: #fcd34d; /* Amber (Aksen) */
+            --color-background: #f0f9ff; /* Light Sky Blue */
+            --color-card: #e591e5; /* Putih Bersih */
+            --color-success: #10b981; /* Hijau Terang */
+            --color-danger: #ef4444; /* Merah Menyala */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #1f2937; /* Teks Gelap */
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--color-card);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--color-primary);
+            border-bottom: 3px solid var(--color-secondary);
+            display: inline-block;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #e0f2fe; /* Light Blue BG */
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .options-container button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 2px solid var(--color-primary);
+            background-color: #fff;
+            color: var(--color-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .options-container button:hover:not(:disabled) {
+            background-color: var(--color-primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(76, 81, 191, 0.3);
+        }
+
+        .options-container button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Feedback Colors */
+        .options-container button.correct {
+            background-color: var(--color-success);
+            color: white;
+            border-color: var(--color-success);
+        }
+
+        .options-container button.incorrect {
+            background-color: var(--color-danger);
+            color: white;
+            border-color: var(--color-danger);
+        }
+
+        .status-bar {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .navigation-button {
+            padding: 10px 20px;
+            background-color: var(--color-secondary);
+            color: #1f2937;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .navigation-button:hover {
+            background-color: #f59e0b;
+            transform: scale(1.05);
+        }
+
+        /* Result Section Styling */
+        #result-screen {
+            text-align: center;
+            padding: 30px 10px;
+        }
+
+        #result-screen h2 {
+            color: var(--color-success);
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+
+        #result-screen p {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        #rationale-text {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            border-left: 5px solid var(--color-primary);
+            font-style: italic;
+        }
+
+        /* Modal / Custom Alert */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: var(--color-card);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            animation: bounceIn 0.5s;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .modal-content button {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="header">
+            <h1>Kuis IPS KELAS 10 SMANTIG</h1>
+            <p>Uji Pemahaman! | KELAS X </p>
+        </div>
+
+        <div id="quiz-screen">
+            <div class="question-text" id="question-text"></div>
+            <div class="options-container" id="options-container">
+                <!-- Tombol Opsi Jawaban akan dimasukkan di sini oleh JS -->
+            </div>
+            <div id="rationale-text" style="display: none;"></div>
+            <div class="status-bar">
+                <span id="question-status">Pertanyaan 1 dari 20</span> <!-- Diperbarui menjadi 20 -->
+                <button class="navigation-button" id="next-button" style="display: none;">Lanjut</button>
+            </div>
+        </div>
+
+        <div id="result-screen" style="display: none;">
+            <h2>Skor Akhir</h2>
+            <p>Selamat, kamu telah menyelesaikan kuis ini!</p>
+            <p id="final-score"></p>
+            <button class="navigation-button" onclick="startQuiz()">Coba Lagi</button>
+        </div>
+    </div>
+
+    <!-- Modal untuk konfirmasi -->
+    <div id="confirmation-modal" class="modal">
+        <div class="modal-content">
+            <p>Apakah kamu yakin ingin menyelesaikan kuis? Jawaban yang belum terjawab akan dianggap salah.</p>
+            <button onclick="finishQuizConfirmed()">Ya, Selesaikan</button>
+            <button onclick="closeModal('confirmation-modal')">Batal</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Kuis (Diperbarui menjadi 20 Soal)
+        const quizData = [
+            // SOAL 1-10 (Lama)
+            {
+                question: "Inti dari kajian Geografi, yang membedakannya dengan ilmu lain, adalah melihat hubungan timbal balik antara manusia dengan lingkungannya dalam konteks...",
+                options: [
+                    { text: "Waktu", isCorrect: false, rationale: "Waktu lebih fokus pada kajian ilmu Sejarah, bukan inti kajian Geografi." },
+                    { text: "Budaya", isCorrect: false, rationale: "Budaya adalah salah satu aspek yang dikaji, namun bukan inti utama yang membedakan Geografi." },
+                    { text: "Ruang", isCorrect: true, rationale: "Konsep esensial Geografi, konsep ruang (spatial approach), adalah fokus utama dalam menganalisis fenomena permukaan bumi, mencakup lokasi, distribusi, dan interaksi." },
+                    { text: "Sejarah", isCorrect: false, rationale: "Sejarah merupakan disiplin ilmu tersendiri yang fokus pada urutan peristiwa di masa lalu." }
+                ]
+            },
+            {
+                question: "Alat-alat batu yang masih kasar dan digunakan pada masa kebudayaan Paleolitikum, seperti kapak perimbas (chopper), sering ditemukan di daerah...",
+                options: [
+                    { text: "Pacitan", isCorrect: true, rationale: "Situs Pacitan dikenal sebagai pusat kebudayaan kapak perimbas atau kebudayaan Pacitan pada zaman Paleolitikum, yang menunjukkan ciri khas alat-alat batu yang masih sederhana." },
+                    { text: "Ngandong", isCorrect: false, rationale: "Situs Ngandong lebih dikenal dengan penemuan alat-alat tulang dan tanduk, khas masa Mesolitikum/akhir Paleolitikum." },
+                    { text: "Sampung", isCorrect: false, rationale: "Gua Sampung di Ponorogo lebih dikenal sebagai pusat kebudayaan alat-alat tulang (Bone Culture) pada masa Mesolitikum." },
+                    { text: "Gilimanuk", isCorrect: false, rationale: "Gilimanuk di Bali adalah situs yang lebih berkaitan dengan masa perundagian atau awal sejarah." }
+                ]
+            },
+            {
+                question: "Masalah ekonomi utama yang dihadapi oleh setiap masyarakat, terlepas dari sistem ekonomi yang digunakan, adalah...",
+                options: [
+                    { text: "Kenaikan harga barang pokok", isCorrect: false, rationale: "Kenaikan harga adalah masalah turunan, bukan masalah fundamental ekonomi." },
+                    { text: "Kesenjangan pendapatan", isCorrect: false, rationale: "Kesenjangan pendapatan adalah masalah distribusi dan keadilan ekonomi, bukan masalah inti." },
+                    { text: "Kelangkaan (Scarcity)", isCorrect: true, rationale: "Kelangkaan adalah masalah inti ekonomi karena keinginan atau kebutuhan manusia tidak terbatas, sedangkan sumber daya (faktor produksi) untuk memenuhinya terbatas." },
+                    { text: "Tingginya tingkat pengangguran", isCorrect: false, rationale: "Pengangguran adalah masalah ketenagakerjaan dan efisiensi, yang juga merupakan masalah turunan dari kelangkaan sumber daya." }
+                ]
+            },
+            {
+                question: "Bentuk interaksi sosial yang mengarah pada terciptanya persatuan dan kerjasama untuk mencapai tujuan bersama disebut interaksi...",
+                options: [
+                    { text: "Akomodatif", isCorrect: false, rationale: "Akomodatif adalah upaya meredakan konflik, bukan mengarah pada persatuan dan kerja sama secara umum." },
+                    { text: "Asosiatif", isCorrect: true, rationale: "Interaksi asosiatif adalah proses sosial yang mendekatkan dan menyatukan individu atau kelompok, seperti kerja sama, akulturasi, atau asimilasi, yang berlawanan dengan disosiatif." },
+                    { text: "Disosiatif", isCorrect: false, rationale: "Disosiatif adalah bentuk interaksi yang mengarah pada pertentangan dan perpecahan, seperti persaingan atau konflik." },
+                    { text: "Kontravensi", isCorrect: false, rationale: "Kontravensi adalah bentuk proses disosiatif yang berada di antara persaingan dan konflik, ditandai dengan ketidakpastian sikap dan keraguan." }
+                ]
+            },
+            {
+                question: "Dalam peta, perbandingan antara jarak di peta dengan jarak sebenarnya di permukaan bumi dinyatakan dalam...",
+                options: [
+                    { text: "Proyeksi", isCorrect: false, rationale: "Proyeksi adalah cara memindahkan bentuk bumi yang melengkung ke bidang datar." },
+                    { text: "Legenda", isCorrect: false, rationale: "Legenda berisi keterangan simbol-simbol yang digunakan pada peta." },
+                    { text: "Skala", isCorrect: true, rationale: "Skala peta menunjukkan perbandingan atau rasio antara jarak yang digambarkan pada peta dengan jarak yang sebenarnya di lapangan." },
+                    { text: "Orientasi", isCorrect: false, rationale: "Orientasi menunjukkan arah mata angin pada peta, biasanya utara." }
+                ]
+            },
+            {
+                question: "Kerajaan Hindu tertua di Indonesia, yaitu Kerajaan Kutai, didirikan di daerah Kalimantan Timur dan sumber informasi utamanya berupa prasasti yang disebut...",
+                options: [
+                    { text: "Kedukan Bukit", isCorrect: false, rationale: "Prasasti Kedukan Bukit adalah peninggalan dari Kerajaan Sriwijaya." },
+                    { text: "Yupa", isCorrect: true, rationale: "Yupa adalah tujuh prasasti batu peninggalan Kerajaan Kutai yang menjadi sumber primer tentang keberadaan dan silsilah raja-raja Kutai, seperti Raja Mulawarman." },
+                    { text: "Telaga Batu", isCorrect: false, rationale: "Prasasti Telaga Batu juga merupakan peninggalan dari Kerajaan Sriwijaya." },
+                    { text: "Pasir Awi", isCorrect: false, rationale: "Prasasti Pasir Awi adalah peninggalan dari Kerajaan Tarumanegara." }
+                ]
+            },
+            {
+                question: "Ciri utama dari sistem ekonomi tradisional adalah bahwa kegiatan produksi dan distribusi masih sangat terikat pada...",
+                options: [
+                    { text: "Pengambilan keputusan oleh pemerintah pusat", isCorrect: false, rationale: "Ini adalah ciri utama dari sistem ekonomi komando (terpusat)." },
+                    { text: "Mekanisme pasar bebas (supply and demand)", isCorrect: false, rationale: "Ini adalah ciri utama dari sistem ekonomi pasar (liberal)." },
+                    { text: "Kebiasaan dan adat istiadat", isCorrect: true, rationale: "Dalam sistem ekonomi tradisional, kegiatan ekonomi (produksi, distribusi, konsumsi) masih dijalankan berdasarkan kebiasaan, adat istiadat, dan teknologi yang sederhana." },
+                    { text: "Penggunaan teknologi canggih dan modal besar", isCorrect: false, rationale: "Ini adalah ciri dari sistem ekonomi modern atau maju, bukan tradisional." }
+                ]
+            },
+            {
+                question: "Konsep yang merujuk pada pembedaan masyarakat secara vertikal, yaitu adanya tingkatan atau lapisan tinggi dan rendah berdasarkan kekuasaan, kekayaan, dan kehormatan, dikenal sebagai...",
+                options: [
+                    { text: "Diferensiasi Sosial", isCorrect: false, rationale: "Diferensiasi sosial adalah pembedaan masyarakat secara horizontal (setara), seperti ras, suku, dan jenis kelamin." },
+                    { text: "Mobilitas Sosial", isCorrect: false, rationale: "Mobilitas sosial adalah perpindahan posisi seseorang atau kelompok dari satu lapisan ke lapisan lain." },
+                    { text: "Stratifikasi Sosial", isCorrect: true, rationale: "Stratifikasi sosial adalah pengelompokan anggota masyarakat secara bertingkat (hierarki) berdasarkan kriteria sosial seperti kekayaan, kekuasaan, atau kehormatan." },
+                    { text: "Kelompok Sosial", isCorrect: false, rationale: "Kelompok sosial adalah sekumpulan individu yang memiliki kesadaran akan keanggotaan dan berinteraksi." }
+                ]
+            },
+            {
+                question: "Batuan yang terbentuk dari hasil pendinginan dan pembekuan magma, baik di bawah maupun di permukaan bumi, diklasifikasikan sebagai batuan...",
+                options: [
+                    { text: "Sedimen", isCorrect: false, rationale: "Batuan sedimen terbentuk dari endapan material yang mengalami pengerasan (litifikasi)." },
+                    { text: "Metamorf", isCorrect: false, rationale: "Batuan metamorf terbentuk dari perubahan batuan lain akibat tekanan dan suhu yang tinggi." },
+                    { text: "Beku (Igneous)", isCorrect: true, rationale: "Batuan beku (Igneous rocks) terbentuk melalui proses pendinginan dan kristalisasi magma, menjadikannya batuan yang paling awal terbentuk di kerak bumi." },
+                    { text: "Organik", isCorrect: false, rationale: "Batuan organik adalah batuan sedimen yang terbentuk dari sisa-sisa makhluk hidup." }
+                ]
+            },
+            {
+                question: "Sebutan 'Mesopotamia' yang merujuk pada wilayah peradaban kuno yang terletak di antara dua sungai besar, secara harfiah berarti...",
+                options: [
+                    { text: "Tanah Bulan Sabit Subur", isCorrect: false, rationale: "Bulan Sabit Subur adalah sebutan untuk kawasan yang lebih luas di mana Mesopotamia berada." },
+                    { text: "Daerah di antara Dua Sungai", isCorrect: true, rationale: "Secara etimologi, Mesopotamia berasal dari bahasa Yunani yang berarti 'negeri di antara sungai-sungai' (meso = tengah/antara, potamos = sungai), merujuk pada Sungai Eufrat dan Tigris." },
+                    { text: "Dataran Tinggi Kerajaan", isCorrect: false, rationale: "Deskripsi ini tidak sesuai dengan kondisi geografis utama wilayah Mesopotamia." },
+                    { text: "Kota Seribu Dewa", isCorrect: false, rationale: "Ini lebih merujuk pada aspek keagamaan peradaban tertentu, bukan arti harfiah nama wilayah tersebut." }
+                ]
+            },
+            // SOAL 11-20 (Baru Ditambahkan)
+            {
+                question: "Gerakan massa batuan, tanah, atau material lain secara menuruni lereng akibat gaya gravitasi disebut...",
+                options: [
+                    { text: "Erosi", isCorrect: false, rationale: "Erosi adalah pengikisan oleh air, angin, atau es." },
+                    { text: "Pelapukan", isCorrect: false, rationale: "Pelapukan adalah penghancuran batuan di tempat (in situ)." },
+                    { text: "Mass Wasting (Gerakan Tanah)", isCorrect: true, rationale: "Mass Wasting atau Gerakan Massa Tanah adalah perpindahan massa material ke bawah lereng akibat pengaruh langsung gravitasi." },
+                    { text: "Sedimentasi", isCorrect: false, rationale: "Sedimentasi adalah proses pengendapan material." }
+                ]
+            },
+            {
+                question: "Salah satu peninggalan kebudayaan Megalitikum yang berupa bangunan batu besar menyerupai meja dan berfungsi sebagai tempat meletakkan sesaji untuk arwah leluhur adalah...",
+                options: [
+                    { text: "Menhir", isCorrect: false, rationale: "Menhir adalah tiang batu tegak untuk pemujaan." },
+                    { text: "Dolmen", isCorrect: true, rationale: "Dolmen adalah meja batu besar yang digunakan sebagai tempat sesaji atau kadang sebagai kubur batu." },
+                    { text: "Punden Berundak", isCorrect: false, rationale: "Punden Berundak adalah bangunan bertingkat sebagai tempat pemujaan." },
+                    { text: "Sarkofagus", isCorrect: false, rationale: "Sarkofagus adalah peti mati batu berukuran besar." }
+                ]
+            },
+            {
+                question: "Pilihan yang harus diambil oleh seorang konsumen di antara berbagai alternatif kebutuhan yang ada karena keterbatasan pendapatan disebut...",
+                options: [
+                    { text: "Biaya eksplisit", isCorrect: false, rationale: "Biaya eksplisit adalah biaya riil yang dikeluarkan." },
+                    { text: "Hukum Gossen", isCorrect: false, rationale: "Hukum Gossen berkaitan dengan nilai guna suatu barang." },
+                    { text: "Skala prioritas", isCorrect: true, rationale: "Skala prioritas adalah daftar urutan kebutuhan dari yang terpenting hingga yang kurang penting, dibuat karena adanya kelangkaan." },
+                    { text: "Marginal utility", isCorrect: false, rationale: "Marginal utility adalah tambahan kepuasan dari satu unit konsumsi tambahan." }
+                ]
+            },
+            {
+                question: "Proses sosial di mana kelompok-kelompok yang berbeda kebudayaannya saling berinteraksi, dan kebudayaan baru terbentuk tanpa menghilangkan ciri khas kebudayaan lama, disebut...",
+                options: [
+                    { text: "Asimilasi", isCorrect: false, rationale: "Asimilasi menghasilkan kebudayaan baru dan menghilangkan ciri khas lama." },
+                    { text: "Akulturasi", isCorrect: true, rationale: "Akulturasi adalah perpaduan dua kebudayaan atau lebih yang menghasilkan kebudayaan baru tanpa menghilangkan unsur-unsur asli kebudayaan lama." },
+                    { text: "Amalgamasi", isCorrect: false, rationale: "Amalgamasi adalah perkawinan campuran antara dua kelompok ras yang berbeda." },
+                    { text: "Akomodasi", isCorrect: false, rationale: "Akomodasi adalah upaya meredakan konflik." }
+                ]
+            },
+            {
+                question: "Garis khayal pada peta yang menghubungkan tempat-tempat dengan ketinggian yang sama di atas permukaan laut disebut...",
+                options: [
+                    { text: "Isoterm", isCorrect: false, rationale: "Isoterm menghubungkan tempat-tempat dengan suhu rata-rata yang sama." },
+                    { text: "Isobar", isCorrect: false, rationale: "Isobar menghubungkan tempat-tempat dengan tekanan udara yang sama." },
+                    { text: "Isodin", isCorrect: false, rationale: "Isodin adalah garis yang menghubungkan tempat dengan kekuatan medan magnet bumi yang sama." },
+                    { text: "Kontur (Isoplet)", isCorrect: true, rationale: "Garis kontur adalah garis khayal pada peta yang menghubungkan titik-titik dengan ketinggian atau elevasi yang sama dari permukaan laut (dpl)." }
+                ]
+            },
+            {
+                question: "Pengaruh Hindu-Buddha di bidang pemerintahan adalah munculnya konsep bahwa pemimpin tertinggi masyarakat disebut...",
+                options: [
+                    { text: "Kepala Suku", isCorrect: false, rationale: "Kepala Suku adalah pemimpin pada masa Praaksara." },
+                    { text: "Sultan", isCorrect: false, rationale: "Sultan adalah gelar pemimpin dalam kerajaan Islam." },
+                    { text: "Raja (Dewa Raja)", isCorrect: true, rationale: "Konsep dewa raja (Rajadhiraja) yang dipercaya sebagai penjelmaan dewa adalah ciri khas pengaruh Hindu-Buddha dalam sistem pemerintahan kerajaan di Nusantara." },
+                    { text: "Presiden", isCorrect: false, rationale: "Presiden adalah kepala negara di era modern." }
+                ]
+            },
+            {
+                question: "Jika suatu negara memiliki Produk Domestik Bruto (PDB) tinggi, namun sebagian besar pendapatan itu dikuasai oleh segelintir orang, maka masalah yang paling menonjol adalah masalah...",
+                options: [
+                    { text: "Inflasi", isCorrect: false, rationale: "Inflasi adalah kenaikan harga umum." },
+                    { text: "Stabilitas nilai tukar", isCorrect: false, rationale: "Ini masalah moneter." },
+                    { text: "Pemerataan (Distribusi Pendapatan)", isCorrect: true, rationale: "Tingginya PDB menunjukkan produksi tinggi, tetapi jika hanya dikuasai sedikit orang, masalahnya ada pada distribusi atau pemerataan pendapatan." },
+                    { text: "Deflasi", isCorrect: false, rationale: "Deflasi adalah penurunan harga umum." }
+                ]
+            },
+            {
+                question: "Sekumpulan individu yang memiliki hubungan dan interaksi yang intens serta memiliki norma dan tujuan bersama disebut...",
+                options: [
+                    { text: "Masyarakat", isCorrect: false, rationale: "Masyarakat adalah kelompok yang lebih besar dan luas." },
+                    { text: "Kerumunan", isCorrect: false, rationale: "Kerumunan adalah berkumpulnya orang tanpa interaksi intensif." },
+                    { text: "Kelompok Sosial", isCorrect: true, rationale: "Kelompok sosial adalah kesatuan dua atau lebih individu yang berinteraksi, memiliki struktur, norma, dan tujuan bersama." },
+                    { text: "Kategori Sosial", isCorrect: false, rationale: "Kategori sosial adalah pengelompokan berdasarkan ciri yang sama (misalnya, semua mahasiswa), tanpa interaksi yang intensif." }
+                ]
+            },
+            {
+                question: "Lapisan atmosfer paling bawah yang merupakan tempat terjadinya fenomena cuaca, seperti hujan dan angin, adalah...",
+                options: [
+                    { text: "Stratosfer", isCorrect: false, rationale: "Stratosfer adalah lapisan di atas Troposfer (tempat lapisan ozon)." },
+                    { text: "Mesosfer", isCorrect: false, rationale: "Mesosfer adalah lapisan tempat terbakarnya meteor." },
+                    { text: "Troposfer", isCorrect: true, rationale: "Troposfer adalah lapisan atmosfer terendah (0-12 km) dan merupakan tempat terjadinya semua peristiwa cuaca." },
+                    { text: "Termosfer", isCorrect: false, rationale: "Termosfer adalah lapisan yang sangat panas di atas Mesosfer." }
+                ]
+            },
+            {
+                question: "Salah satu ciri utama dari peradaban Sungai Indus (Mohenjo Daro dan Harappa) yang paling maju dibandingkan peradaban kuno lainnya adalah...",
+                options: [
+                    { text: "Penggunaan huruf paku (cuneiform)", isCorrect: false, rationale: "Huruf paku digunakan di Mesopotamia." },
+                    { text: "Adanya sistem drainase dan tata kota yang terencana", isCorrect: true, rationale: "Tata kota yang terencana, lengkap dengan jalan lurus dan sistem drainase/sanitasi yang canggih, adalah ciri khas keunggulan peradaban Lembah Sungai Indus." },
+                    { text: "Pemujaan Dewa Matahari (Ra)", isCorrect: false, rationale: "Pemujaan Dewa Ra identik dengan Mesir Kuno." },
+                    { text: "Pembangunan Tembok Besar", isCorrect: false, rationale: "Tembok Besar identik dengan Cina Kuno." }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const questionStatusEl = document.getElementById('question-status');
+        const nextButtonEl = document.getElementById('next-button');
+        const quizScreenEl = document.getElementById('quiz-screen');
+        const resultScreenEl = document.getElementById('result-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const rationaleTextEl = document.getElementById('rationale-text');
+        const confirmationModalEl = document.getElementById('confirmation-modal');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+            quizScreenEl.style.display = 'block';
+            resultScreenEl.style.display = 'none';
+            nextButtonEl.style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                showModal('confirmation-modal');
+                return;
+            }
+
+            isAnswered = false;
+            rationaleTextEl.style.display = 'none';
+            nextButtonEl.style.display = 'none';
+            optionsContainerEl.innerHTML = '';
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionTextEl.textContent = `Q${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+            questionStatusEl.textContent = `Pertanyaan ${currentQuestionIndex + 1} dari ${quizData.length}`;
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.setAttribute('data-index', index);
+                button.addEventListener('click', () => handleAnswer(option, button));
+                optionsContainerEl.appendChild(button);
+            });
+
+            // Ganti teks tombol navigasi jika ini adalah pertanyaan terakhir
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextButtonEl.textContent = 'Selesaikan Kuis';
+            } else {
+                nextButtonEl.textContent = 'Lanjut';
+            }
+        }
+
+        function handleAnswer(selectedOption, selectedButton) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            // Nonaktifkan semua tombol setelah menjawab
+            Array.from(optionsContainerEl.children).forEach(button => {
+                button.disabled = true;
+                if (button !== selectedButton) {
+                    // Beri highlight untuk jawaban yang benar (jika yang dipilih salah)
+                    const optionIndex = parseInt(button.getAttribute('data-index'));
+                    if (quizData[currentQuestionIndex].options[optionIndex].isCorrect) {
+                        button.classList.add('correct');
+                        button.style.border = '2px solid var(--color-success)';
+                    }
+                }
+            });
+
+            // Periksa Jawaban
+            if (selectedOption.isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+                rationaleTextEl.style.borderLeftColor = 'var(--color-success)';
+            } else {
+                selectedButton.classList.add('incorrect');
+                rationaleTextEl.style.borderLeftColor = 'var(--color-danger)';
+            }
+
+            // Tampilkan Rasional
+            rationaleTextEl.innerHTML = `<strong>Penjelasan:</strong> ${selectedOption.rationale}`;
+            rationaleTextEl.style.display = 'block';
+
+            // Tampilkan tombol lanjut
+            nextButtonEl.style.display = 'block';
+            nextButtonEl.onclick = nextQuestion;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showModal('confirmation-modal');
+            }
+        }
+
+        function finishQuizConfirmed() {
+            closeModal('confirmation-modal');
+            quizScreenEl.style.display = 'none';
+            resultScreenEl.style.display = 'block';
+
+            const percentage = (score / quizData.length) * 100;
+            let feedback = '';
+            
+            if (percentage === 100) {
+                feedback = "Luar Biasa! Kamu menguasai materi IPS Kelas 10 dengan sempurna! 🎉";
+                resultScreenEl.querySelector('h2').style.color = 'var(--color-success)';
+            } else if (percentage >= 70) {
+                feedback = "Hebat! Pemahamanmu sangat bagus. Sedikit lagi menuju sempurna! 👍";
+                resultScreenEl.querySelector('h2').style.color = '#3b82f6'; /* Blue */
+            } else {
+                feedback = "Terus semangat belajar! Ada beberapa konsep yang perlu kamu dalami lagi. 💪";
+                resultScreenEl.querySelector('h2').style.color = 'var(--color-danger)';
+            }
+
+            finalScoreEl.innerHTML = `Skor kamu: **${score}** dari **${quizData.length}** (${percentage.toFixed(0)}%)<br><br>${feedback}`;
+        }
+
+        function showModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // Mulai kuis saat halaman dimuat
+        window.onload = startQuiz;
+    </script>
+</body>
+</html>
